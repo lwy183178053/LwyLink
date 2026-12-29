@@ -1,12 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="lwylink-bg" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0d9488"/>
-      <stop offset="100%" stop-color="#059669"/>
-    </linearGradient>
+    <filter id="inkEdge" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032 0.064" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5.0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
-  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#lwylink-bg)"/>
-  <path d="M29 30V62C29 64.2091 30.7909 66 33 66H55" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M47 46L63 30M63 30H50M63 30V43" stroke="#ccfbf1" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="66" cy="64" r="5" fill="#ffffff"/>
+  <rect width="512" height="512" rx="72" fill="#0d0c0b"/>
+  <g filter="url(#inkEdge)" fill="#f5f2eb">
+    <path d="
+      M 72 164
+      C 78 148, 98 142, 126 142
+      C 146 142, 156 150, 162 170
+      C 172 208, 184 260, 196 310
+      C 214 260, 234 202, 252 148
+      C 258 130, 274 124, 288 132
+      C 298 138, 302 150, 306 168
+      C 316 212, 326 264, 335 314
+      C 360 248, 400 162, 427 80
+      C 432 66, 444 68, 444 82
+      C 441 112, 434 152, 423 186
+      C 400 260, 381 327, 358 375
+      C 346 401, 320 403, 306 378
+      C 290 338, 279 284, 267 230
+      C 247 284, 226 340, 204 382
+      C 190 404, 162 400, 150 374
+      C 130 318, 108 248, 80 190
+      C 71 178, 69 170, 72 164 Z
+    "/>
+  </g>
 </svg>
