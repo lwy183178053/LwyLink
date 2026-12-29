@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "site": {
+    "site_url": "https://lwylink.com",
+    "pricing_url": "https://lwylink.com/pricing",
+    "signup_url": "https://lwylink.com/register",
+    "base_url": "https://lwylink.com/v1"
+  },
+  "platforms": {
+    "devto": {
+      "min_interval_hours": 168,
+      "posts": [
+        {
+          "id": "python-openai-base-url",
+          "title": "Migrating an OpenAI Python client with one Base URL change",
+          "tags": ["ai", "python", "api", "openai"],
+          "body": "When an API gateway is compatible with the OpenAI client protocol, migration starts with two settings: `base_url` and `api_key`.\n\n```python\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    api_key=os.environ[\"LLM_API_KEY\"],\n    base_url=\"${base_url}\",\n)\n```\n\nBefore switching production traffic, test these four behaviors separately: a normal response, streaming, tool calls, and an error response. Keep the model ID in configuration so pricing and model changes do not require a code release.\n\nFor a concrete gateway checklist and live model pricing, see [LwyLink](${pricing_url}).\n"
+        },
+        {
+          "id": "llm-api-cost-checklist",
+          "title": "Four inputs every LLM API cost estimate needs",
+          "tags": ["ai", "cost", "api", "developer"],
+          "body": "A per-million-token number is not an estimate by itself. For each workload, record:\n\n1. Monthly input tokens.\n2. Monthly output tokens.\n3. Input and output prices for the exact model and channel.\n4. Cache read/write share if the provider bills it separately.\n\nThe basic formula is `input_tokens / 1_000_000 * input_price + output_tokens / 1_000_000 * output_price`. Long prompts often make input cost dominate. Long-form generation can make output cost dominate.\n\nRun a small representative sample first, measure both directions separately, then compare the exact model and channel in [LwyLink's public price table](${pricing_url}).\n"
+        },
+        {
+          "id": "openai-client-checklist",
+          "title": "An OpenAI-compatible API checklist for Cline, Cursor, Cherry Studio and Continue",
+          "tags": ["ai", "devtools", "api", "productivity"],
+          "body": "OpenAI-compatible clients differ in how they append `/v1`, so verify the complete request URL before changing model names.\n\nCheck these items in order:\n\n- Base URL: use the provider's documented API root.\n- Model ID: copy it from the provider's live model list.\n- Capabilities: confirm streaming, tool calling and image input for the exact model.\n- Quota and permissions: verify the API key belongs to a channel that can access the model.\n- Error diagnostics: a 401 points to credentials or quota; a 404 often points to a duplicated path segment or unknown model.\n\nLwyLink exposes its current model IDs, channels and reference Base URL in the [live pricing page](${pricing_url}).\n"
+        },
+        {
+          "id": "python-streaming-example",
+          "title": "Reading a streamed OpenAI-compatible response in Python",
+          "tags": ["python", "ai", "streaming", "api"],
+          "body": "Keep streaming and non-streaming tests separate. A gateway can support the basic request while a client bug still breaks incremental rendering.\n\n```python\nresponse = client.chat.completions.create(\n    model=os.environ[\"LLM_MODEL\"],\n    messages=[{\"role\": \"user\", \"content\": \"Return a short checklist.\"}],\n    stream=True,\n)\nfor chunk in response:\n    if chunk.choices and chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)\n```\n\nLog the first-token latency, total latency and finish reason after the stream ends. For LwyLink's API root and model list, start at [lwylink.com](${site_url}).\n"
+        }
+      ]
+    },
+    "telegram": {
+      "min_interval_hours": 72,
+      "max_characters": 4096,
+      "posts": [
+        {
+          "id": "base-url-reminder",
+          "body": "接入 OpenAI 兼容 API 时，先核对完整地址。LwyLink 官方 Base URL：${base_url}\n\n接入前建议逐项测试普通响应、流式输出、工具调用和报错返回，避免只测一句“你好”就上线。\n\n当前模型、通道和价格：${pricing_url}"
+        },
+        {
+          "id": "cost-formula",
+          "body": "估算大模型 API 月费，至少需要四个数：输入 Token、输出 Token、对应模型/通道的输入价与输出价。\n\n公式：输入量÷100万×输入价 + 输出量÷100万×输出价。长提示词通常先看输入费用，长文生成还要重点看输出费用。\n\n拿你的实际请求样本去价目表核对：${pricing_url}"
+        },
+        {
+          "id": "client-troubleshooting",
+          "body": "AI 客户端接自定义 API 时，401 和 404 先分开查：\n\n401：Key 是否完整、余额是否足够、所在分组是否有该模型权限。\n404：Base URL 是否重复拼接了 /v1，Model ID 是否与实时列表完全一致。\n\nLwyLink 的当前模型 ID 和通道可在这里直接核对：${pricing_url}"
+        },
+        {
+          "id": "first-test-plan",
+          "body": "第一次接入中转 API，不要只测一句问候。做三步小测试：\n\n1. 同一条请求分别跑普通响应和流式响应。\n2. 测一个需要工具调用的真实任务。\n3. 记录输入/输出 Token 与扣费，再回算单价。\n\n价格与模型在这里公开查看：${pricing_url}"
+        }
+      ]
+    },
+    "discord": {
+      "min_interval_hours": 168,
+      "max_characters": 2000,
+      "posts": [
+        {
+          "id": "compatibility-test",
+          "body": "OpenAI-compatible API 迁移检查：普通响应、流式输出、工具调用、401/404 各测一次。\n\nLwyLink Base URL：${base_url}\n模型与价格：${pricing_url}"
+        },
+        {
+          "id": "cost-formula",
+          "body": "别只比较每百万 Token 的单一价格。用 `输入量×输入单价 + 输出量×输出单价` 估算自己的任务，输入和输出通常不是同一个价格。\n\nLwyLink 当前模型与公开价目表：${pricing_url}"
+        },
+        {
+          "id": "model-id-copy",
+          "body": "客户端返回 404 时，先检查两处：Base URL 有没有重复追加 `/v1`，以及模型 ID 是否从当前列表复制。\n\nLwyLink 实时模型表：${pricing_url}"
+        },
+        {
+          "id": "streaming-check",
+          "body": "验证 API 兼容性时，把流式输出单独做成一条测试。记录首 Token 时间、总耗时和 finish_reason，再比较不同通道。\n\nLwyLink 接入入口：${site_url}"
+        }
+      ]
+    },
+    "mastodon": {
+      "min_interval_hours": 96,
+      "max_characters": 500,
+      "posts": [
+        {
+          "id": "base-url",
+          "body": "接入 OpenAI 兼容 API 前，先验证普通响应、流式输出和工具调用。LwyLink 的 Base URL 是 ${base_url}，当前模型与价格在这里：${pricing_url}"
+        },
+        {
+          "id": "cost-formula",
+          "body": "估算 LLM API 月费：输入量÷100万×输入价 + 输出量÷100万×输出价。不要用一个混合单价代替输入、输出两项。LwyLink 公开价目表：${pricing_url}"
+        },
+        {
+          "id": "client-errors",
+          "body": "自定义 API 的 401 先查 Key、余额和分组权限；404 先查 Base URL 是否重复拼接 /v1，以及模型 ID 是否复制正确。LwyLink 模型表：${pricing_url}"
+        },
+        {
+          "id": "test-plan",
+          "body": "AI API 上线前做三次真实请求：普通响应、流式输出、一个工具调用任务。记录 Token 与扣费，再回算单价。LwyLink：${site_url}"
+        }
+      ]
+    },
+    "bluesky": {
+      "min_interval_hours": 96,
+      "max_characters": 300,
+      "posts": [
+        {
+          "id": "base-url",
+          "body": "OpenAI 兼容 API 先测普通响应、流式输出和工具调用。LwyLink Base URL：${base_url} 价目表：${pricing_url}"
+        },
+        {
+          "id": "cost-formula",
+          "body": "算 LLM 月费要分输入和输出：输入量÷100万×输入价 + 输出量÷100万×输出价。LwyLink 公开价目表：${pricing_url}"
+        },
+        {
+          "id": "client-errors",
+          "body": "自定义 API 401 查 Key/余额/权限；404 查 Base URL 是否重复加 /v1 和模型 ID。LwyLink 实时模型：${pricing_url}"
+        },
+        {
+          "id": "test-plan",
+          "body": "接入 AI API 前做三次真实请求：普通响应、流式输出、工具调用。记录 Token 与扣费。LwyLink：${site_url}"
+        }
+      ]
+    }
+  }
+}

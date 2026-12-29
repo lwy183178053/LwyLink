@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LwyLink 开发者接入指南</title>
+    <meta
+      name="description"
+      content="LwyLink OpenAI 兼容 API 的开发者接入指南：Base URL、Python 与 cURL 示例、上线检查、成本估算和常见错误排查。"
+    />
+    <link rel="canonical" href="https://lwylink.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LwyLink 开发者接入指南" />
+    <meta
+      property="og:description"
+      content="先验证协议兼容，再核对模型与实时价格。"
+    />
+    <meta property="og:url" content="https://lwylink.com/" />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #17212b;
+        --muted: #566473;
+        --paper: #f5f7f6;
+        --panel: #ffffff;
+        --line: #d7dddb;
+        --brand: #087f6d;
+        --brand-dark: #075f52;
+        --signal: #b85c16;
+        --code: #15242a;
+        --code-ink: #e7f1ef;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: "DM Sans", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+        letter-spacing: 0;
+      }
+      a { color: var(--brand-dark); }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.92);
+      }
+      .topbar .wrap {
+        min-height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .brand img { width: 34px; height: 34px; }
+      nav { display: flex; gap: 22px; font-size: 14px; }
+      nav a { color: var(--muted); text-decoration: none; }
+      nav a:hover { color: var(--brand-dark); }
+
+      .intro { padding: 64px 0 46px; border-bottom: 1px solid var(--line); }
+      .intro-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.7fr);
+        gap: 56px;
+        align-items: end;
+      }
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--signal);
+        font: 500 13px/1.4 "IBM Plex Mono", monospace;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        max-width: 720px;
+        font-size: clamp(36px, 5vw, 68px);
+        line-height: 1.04;
+      }
+      .lead { margin: 20px 0 0; max-width: 680px; color: var(--muted); font-size: 18px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid var(--brand);
+        background: var(--brand);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .button.secondary { background: transparent; color: var(--brand-dark); }
+      .endpoint {
+        padding: 18px 0 0;
+        border-top: 3px solid var(--signal);
+      }
+      .endpoint span { display: block; color: var(--muted); font-size: 13px; }
+      .endpoint code { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--ink); }
+
+      main section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+      .section-head { max-width: 720px; margin-bottom: 24px; }
+      h2 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+      .section-head p { margin: 0; color: var(--muted); }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .fact { padding: 20px; border-right: 1px solid var(--line); }
+      .fact:last-child { border-right: 0; }
+      .fact dt { color: var(--muted); font-size: 13px; }
+      .fact dd { margin: 6px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+      code, pre { font-family: "IBM Plex Mono", Consolas, monospace; }
+      p code, td code, li code { font-size: 0.9em; }
+      .split { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 36px; align-items: start; }
+      .steps { margin: 0; padding-left: 20px; }
+      .steps li { margin: 10px 0; padding-left: 4px; }
+      pre {
+        margin: 0;
+        padding: 22px;
+        overflow-x: auto;
+        background: var(--code);
+        color: var(--code-ink);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+      table { width: 100%; border-collapse: collapse; font-size: 15px; }
+      th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { background: #e9efed; font-size: 13px; }
+      tr:last-child td { border-bottom: 0; }
+      footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+      footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+      @media (max-width: 800px) {
+        nav { display: none; }
+        .intro { padding-top: 44px; }
+        .intro-grid, .split { grid-template-columns: 1fr; }
+        .intro-grid { gap: 34px; }
+        .facts { grid-template-columns: 1fr; }
+        .fact { border-right: 0; border-bottom: 1px solid var(--line); }
+        .fact:last-child { border-bottom: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="https://lwylink.com/">
+          <img src="./logo.svg" alt="" />
+          <span>LwyLink</span>
+        </a>
+        <nav aria-label="页面导航">
+          <a href="#start">快速开始</a>
+          <a href="#checklist">上线检查</a>
+          <a href="#errors">错误排查</a>
+          <a href="https://github.com/lwy183178053/LwyLink">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="wrap intro-grid">
+          <div>
+            <p class="eyebrow">OpenAI-compatible API</p>
+            <h1>LwyLink 开发者接入</h1>
+            <p class="lead">先验证协议行为，再核对当前模型、通道与计费。下面是可以直接用于上线判断的最小资料集。</p>
+            <div class="actions">
+              <a class="button" href="https://lwylink.com/pricing?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=developer_hub&amp;utm_content=hero-pricing">查看实时价目表</a>
+              <a class="button secondary" href="https://lwylink.com/register?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=developer_hub&amp;utm_content=hero-signup">创建账号</a>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span>API root</span>
+            <code>https://lwylink.com/v1</code>
+          </div>
+        </div>
+      </section>
+
+      <section id="start">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>开始前先核对三处</h2>
+            <p>客户端、API 根地址和模型 ID 必须彼此一致。</p>
+          </div>
+          <dl class="facts">
+            <div class="fact"><dt>API root</dt><dd><code>https://lwylink.com/v1</code></dd></div>
+            <div class="fact"><dt>模型与通道</dt><dd><a href="https://lwylink.com/pricing?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=developer_hub&amp;utm_content=fact-models">实时模型价格表</a></dd></div>
+            <div class="fact"><dt>认证方式</dt><dd>控制台生成的 API Key</dd></div>
+          </dl>
+          <div class="split" style="margin-top: 34px">
+            <div>
+              <h2>两步完成首个请求</h2>
+              <ol class="steps">
+                <li>在控制台创建 API Key，并放进环境变量。</li>
+                <li>用下面的 cURL 验证请求格式、模型 ID 和返回内容。</li>
+                <li>再分别测试流式输出、工具调用和错误返回。</li>
+              </ol>
+            </div>
+            <pre><code>curl https://lwylink.com/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $LLM_API_KEY" \
+  -d '{
+    "model": "从实时价目表复制模型 ID",
+    "messages": [{"role":"user","content":"只回复 ok"}]
+  }'</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="checklist">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>上线检查与成本估算</h2>
+            <p>用一个真实任务验证，比只测问候语更容易暴露兼容问题。</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>检查项</th><th>通过标准</th><th>记录</th></tr></thead>
+              <tbody>
+                <tr><td>普通响应</td><td>返回内容、模型名与 finish reason 正常</td><td>总耗时</td></tr>
+                <tr><td>流式响应</td><td>增量内容正常显示，流能正常结束</td><td>首 Token 时间、总耗时</td></tr>
+                <tr><td>工具调用</td><td>函数名与参数能被你的客户端解析</td><td>成功率</td></tr>
+                <tr><td>计费回算</td><td>输入与输出 Token 分别乘以对应单价</td><td>单次任务成本</td></tr>
+                <tr><td>错误处理</td><td>401、404 与额度不足有清晰提示</td><td>错误码与原因</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 18px 0 0">月费估算：<code>输入 Token ÷ 1,000,000 × 输入单价 + 输出 Token ÷ 1,000,000 × 输出单价</code>。缓存读写单独计费时另加。实时单价以 <a href="https://lwylink.com/pricing?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=developer_hub&amp;utm_content=formula-pricing">LwyLink 价目表</a> 为准。</p>
+        </div>
+      </section>
+
+      <section id="errors">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>常见错误排查</h2>
+            <p>先分清认证、路径和模型三类问题。</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>现象</th><th>优先检查</th><th>下一步</th></tr></thead>
+              <tbody>
+                <tr><td><code>401</code></td><td>Key 是否完整、余额与分组权限</td><td>重新创建 Key 并只调用一个低价模型验证</td></tr>
+                <tr><td><code>404</code></td><td>Base URL 是否重复拼接 <code>/v1</code>、模型 ID 是否准确</td><td>从实时模型表复制 ID，核对客户端的完整请求地址</td></tr>
+                <tr><td>流式输出不完整</td><td>客户端解析与超时设置</td><td>用 cURL 或官方 SDK 分离客户端问题</td></tr>
+                <tr><td>工具调用失败</td><td>模型是否支持、参数结构是否符合客户端要求</td><td>先用非流式请求确认函数名和 JSON 参数</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>LwyLink 开发者接入指南</span>
+        <span><a href="https://github.com/lwy183178053/LwyLink">查看源码与完整 README</a></span>
+      </div>
+    </footer>
+  </body>
+</html>
