@@ -4,6 +4,20 @@
 
 当前没有配置任何外部平台密钥时，工作流只会在日志中报告跳过，不会发布内容。
 
+## 启用定时工作流
+
+仓库中的 `promotion/github-actions-promote.yml` 是可直接启用的工作流模板。GitHub 不允许缺少 `workflow` scope 的令牌写入 `.github/workflows/`，所以若当前分支还没有该文件，请先授权并把模板加入工作流目录：
+
+```powershell
+gh auth refresh -h github.com -s workflow
+git mv promotion/github-actions-promote.yml .github/workflows/promote.yml
+git add .github/workflows/promote.yml
+git commit -m "ci: enable LwyLink promotion schedule"
+git push
+```
+
+如果模板已经位于 `.github/workflows/promote.yml`，无需再次移动。
+
 ## 支持的渠道
 
 | 渠道 | GitHub Actions Secrets | 发布间隔 |
